@@ -1,8 +1,10 @@
 @page "/"
 @using System.Globalization
-@using Howestprime.Backoffice.ApiClient.Models.Requests
+@using Howestprime.Backoffice.ApiClient
 @using Howestprime.Backoffice.Components
 @using Howestprime.Backoffice.Services
+@using Howestprime.Backoffice.ApiClient.Models
+@inject MoviesClientApi MoviesClientApi
 @rendermode InteractiveServer
 
 <header>
@@ -24,21 +26,28 @@
             }
         </div>
         <div class="calendar-body">
-            @foreach (var week in Calendar)
+    @foreach (var week in Calendar)
+    {
+        <div class="calendar-row">
+            @foreach (var day in week)
             {
-                <div class="calendar-row">
-                    @foreach (var day in week)
+                <div class="calendar-cell @(GetDayClass(day))">
+                    @if (day.HasValue)
                     {
-                        <div class="calendar-cell @(GetDayClass(day))">
-                            @if (day.HasValue)
-                            {
-                                <span>@day.Value.Day</span>
-                            }
-                        </div>
+                        <span>@day.Value.Day</span>
+                        @foreach (var movieEvent in MovieEvents.Where(e => e.Time.Date == day.Value.Date))
+                        {
+                            Console.WriteLine($"Event Date: {movieEvent.Time.Date}, Calendar Day: {day.Value.Date}");
+                            <div class="event @(GetRoomClass(movieEvent.Room?.Name))">
+                                @movieEvent.Movie?.Title (@movieEvent.Time.ToString("HH:mm"))
+                            </div>
+                        }
                     }
                 </div>
             }
         </div>
+    }
+</div>
     </div>
 </main>
 
@@ -47,8 +56,9 @@
     private List<string> DaysOfWeek = new() { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
     private List<List<DateTime?>> Calendar = new();
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        await LoadMovieEvents();
         GenerateCalendar();
     }
 
@@ -66,6 +76,7 @@
         {
             week.Add(null);
         }
+
 
         // Vul de dagen van de maand
         for (int day = 1; day <= daysInMonth; day++)
@@ -109,16 +120,46 @@
         return "future-day"; // Dagen die nog niet voorbij zijn
     }
 
-    private void PreviousMonth()
+    private async Task PreviousMonth()
     {
         CurrentMonth = CurrentMonth.AddMonths(-1); // Ga één maand terug
+        await LoadMovieEvents(); // Laad de film evenementen voor de nieuwe maand
         GenerateCalendar(); // Genereer de kalender opnieuw
     }
 
-    private void NextMonth()
+    private async Task NextMonth()
     {
         CurrentMonth = CurrentMonth.AddMonths(1); // Ga één maand vooruit
+        await LoadMovieEvents(); // Laad de film evenementen voor de nieuwe maand
         GenerateCalendar(); // Genereer de kalender opnieuw
+    }
+
+    private List<ExtendedMovieEvent> MovieEvents = new();
+
+    private async Task LoadMovieEvents()
+    {
+    var result = await MoviesClientApi.FindMovieEventsForMonth(CurrentMonth.Month, CurrentMonth.Year);
+    if (result.IsSuccess && result.Value?.Data != null)
+    {
+        MovieEvents = result.Value.Data.ToList();
+        Console.WriteLine($"Loaded {MovieEvents.Count} movie events");
+    }
+    else
+    {
+        // Log de fout of toon een melding
+        Console.WriteLine($"Failed to load movie events: {result.Error?.Title} - {result.Error?.Detail}");
+        MovieEvents = new List<ExtendedMovieEvent>(); // Zorg ervoor dat de lijst leeg is bij een failure
+    }
+}
+
+    private string GetRoomClass(string? roomName)
+    {
+        return roomName switch
+        {
+            "Main Hall" => "room-1",
+            "VIP Theater" => "room-2",
+            _ => "room-default"
+        };
     }
 }
 
@@ -135,14 +176,17 @@
 .calendar-header, .calendar-row {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
+    gap: 5px; /* Ruimte tussen de vakjes */
 }
 
 .calendar-cell {
-    border: 1px solid #e0e0e0;
+    background-color: #f9f9f9; /* Standaard achtergrondkleur */
     min-height: 100px;
     padding: 5px;
     position: relative;
     font-family: Arial, sans-serif;
+    border: none; /* Verwijder de border */
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.1); /* Optionele subtiele schaduw */
 }
 
 .calendar-cell.past-day {
@@ -166,6 +210,7 @@
     text-align: center;
     color: #555;
     padding: 10px 0;
+    border: none; /* Verwijder de border */
 }
 
 .calendar-cell span {
@@ -201,5 +246,26 @@
 .month-navigation span {
     font-size: 1.2rem;
     font-weight: bold;
+}
+
+.event {
+    margin-top: 5px;
+    padding: 5px;
+    border-radius: 5px;
+    color: white;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.event.room-1 {
+    background-color: #007bff; /* Blauw voor Room 1 */
+}
+
+.event.room-2 {
+    background-color: #ffc107; /* Geel voor Room 2 */
+}
+
+.event.room-default {
+    background-color: #28a745; /* Groen voor andere kamers */
 }
 </style>

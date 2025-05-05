@@ -141,6 +141,7 @@ public class MoviesClientApi
             return Result.Failure<ScheduledMovieEvents>(new ProblemDetails { Title = "Invalid Year", Detail = "Year must be between 1900 and 2100" });
 
         var url = $"api/movie-events/monthly?month={month}&year={year}";
+        Console.WriteLine($"Request URL: {_httpClient.BaseAddress}{url}");
         var request = new HttpRequestMessage(HttpMethod.Get, url);
 
         Console.WriteLine($"Requesting movie events for month: {month}, year: {year}");
