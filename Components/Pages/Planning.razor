@@ -1,13 +1,205 @@
 @page "/"
-@using System
+@using System.Globalization
 @using Howestprime.Backoffice.ApiClient.Models.Requests
 @using Howestprime.Backoffice.Components
 @using Howestprime.Backoffice.Services
 @rendermode InteractiveServer
 
 <header>
-    <h1>Event planning</h1>
+    <h1>Event Planning</h1>
 </header>
 
 <main>
+    <div class="month-navigation">
+        <button @onclick="PreviousMonth">← Previous</button>
+        <span>@CurrentMonth.ToString("MMMM yyyy", CultureInfo.InvariantCulture)</span>
+        <button @onclick="NextMonth">Next →</button>
+    </div>
+
+    <div class="calendar">
+        <div class="calendar-header">
+            @foreach (var day in DaysOfWeek)
+            {
+                <div class="calendar-cell header">@day</div>
+            }
+        </div>
+        <div class="calendar-body">
+            @foreach (var week in Calendar)
+            {
+                <div class="calendar-row">
+                    @foreach (var day in week)
+                    {
+                        <div class="calendar-cell @(GetDayClass(day))">
+                            @if (day.HasValue)
+                            {
+                                <span>@day.Value.Day</span>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
 </main>
+
+@code {
+    private DateTime CurrentMonth = new DateTime(2025, 5, 1); // Mei 2025
+    private List<string> DaysOfWeek = new() { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
+    private List<List<DateTime?>> Calendar = new();
+
+    protected override void OnInitialized()
+    {
+        GenerateCalendar();
+    }
+
+    private void GenerateCalendar()
+    {
+        Calendar.Clear();
+        var firstDayOfMonth = new DateTime(CurrentMonth.Year, CurrentMonth.Month, 1);
+        var daysInMonth = DateTime.DaysInMonth(CurrentMonth.Year, CurrentMonth.Month);
+
+        var currentDay = firstDayOfMonth;
+        var week = new List<DateTime?>();
+
+        // Vul lege dagen aan het begin van de maand
+        for (int i = 0; i < (int)firstDayOfMonth.DayOfWeek; i++)
+        {
+            week.Add(null);
+        }
+
+        // Vul de dagen van de maand
+        for (int day = 1; day <= daysInMonth; day++)
+        {
+            if (week.Count == 7)
+            {
+                Calendar.Add(week);
+                week = new List<DateTime?>();
+            }
+
+            week.Add(currentDay);
+            currentDay = currentDay.AddDays(1);
+        }
+
+        // Vul lege dagen aan het einde van de maand
+        while (week.Count < 7)
+        {
+            week.Add(null);
+        }
+
+        Calendar.Add(week);
+    }
+
+    private string GetDayClass(DateTime? day)
+    {
+        if (!day.HasValue)
+        {
+            return "outside-month"; // Dagen die niet tot de maand behoren
+        }
+
+        if (day.Value.Month != CurrentMonth.Month)
+        {
+            return "outside-month"; // Dagen buiten de huidige maand
+        }
+
+        if (day.Value < DateTime.Today)
+        {
+            return "past-day"; // Dagen die al voorbij zijn
+        }
+
+        return "future-day"; // Dagen die nog niet voorbij zijn
+    }
+
+    private void PreviousMonth()
+    {
+        CurrentMonth = CurrentMonth.AddMonths(-1); // Ga één maand terug
+        GenerateCalendar(); // Genereer de kalender opnieuw
+    }
+
+    private void NextMonth()
+    {
+        CurrentMonth = CurrentMonth.AddMonths(1); // Ga één maand vooruit
+        GenerateCalendar(); // Genereer de kalender opnieuw
+    }
+}
+
+<style>
+.calendar {
+    max-width: 1000px;
+    margin: 0 auto;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #f9fcff;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+}
+
+.calendar-header, .calendar-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.calendar-cell {
+    border: 1px solid #e0e0e0;
+    min-height: 100px;
+    padding: 5px;
+    position: relative;
+    font-family: Arial, sans-serif;
+}
+
+.calendar-cell.past-day {
+    background-color: #e0e0e0; /* Grijze achtergrond voor dagen in het verleden */
+    color: #999; /* Grijze tekstkleur */
+}
+
+.calendar-cell.future-day {
+    background-color: #ffffff; /* Witte achtergrond voor toekomstige dagen */
+    color: #333; /* Donkere tekstkleur */
+}
+
+.calendar-cell.outside-month {
+    background-color: #f0f8ff; /* Lichtblauwe achtergrond voor dagen buiten de maand */
+    color: #aaa; /* Lichtere tekstkleur */
+}
+
+.calendar-cell.header {
+    background-color: #f5faff;
+    font-weight: bold;
+    text-align: center;
+    color: #555;
+    padding: 10px 0;
+}
+
+.calendar-cell span {
+    font-weight: bold;
+    color: deeppink;
+    position: absolute;
+    top: 5px;
+    left: 5px;
+}
+
+.month-navigation {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+
+.month-navigation button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.month-navigation button:hover {
+    background-color: #0056b3;
+}
+
+.month-navigation span {
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+</style>
