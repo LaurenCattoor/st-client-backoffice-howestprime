@@ -1,0 +1,9 @@
+<div class="event @(RoomClass)">
+    @Time.ToString("HH:mm") @Title
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public DateTime Time { get; set; }
+    [Parameter] public string RoomClass { get; set; } = "room-default";
+}

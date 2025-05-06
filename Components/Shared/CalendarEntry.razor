@@ -1,0 +1,20 @@
+@using Howestprime.Backoffice.ApiClient.Models
+
+<div class="calendar-cell @(DayClass)">
+    @if (Day.HasValue)
+    {
+        <span>@Day.Value.Day</span>
+        @foreach (var movieEvent in MovieEvents)
+        {
+            <Timeslot Title="@movieEvent.Movie?.Title" Time="@movieEvent.Time" RoomClass="@RoomClass(movieEvent.Room?.Name)" />
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public DateTime? Day { get; set; }
+    [Parameter] public IEnumerable<ExtendedMovieEvent> MovieEvents { get; set; } = Enumerable.Empty<ExtendedMovieEvent>();
+    [Parameter] public string DayClass { get; set; } = string.Empty;
+    [Parameter] public Func<string?, string> RoomClass { get; set; } = _ => "room-default";
+}
+
