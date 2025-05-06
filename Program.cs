@@ -6,7 +6,9 @@ using Howestprime.Backoffice.ViewModels;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddScoped<IMovieEventService, MovieEventService>();
+builder.Services.AddScoped<IMovieService, MovieService>();
 builder.Services.AddScoped<PlanningViewModel>();
+
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents(); 

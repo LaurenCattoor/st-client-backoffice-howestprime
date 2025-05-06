@@ -1,44 +1,27 @@
 @page "/"
 @using System.Globalization
-@using Howestprime.Backoffice.ApiClient
-@using Howestprime.Backoffice.Components
-@using Howestprime.Backoffice.Services
 @using Howestprime.Backoffice.ApiClient.Models
 @using Howestprime.Backoffice.Components.Shared
 @using Microsoft.AspNetCore.Components
+
 @inject PlanningViewModel ViewModel
 
 @rendermode InteractiveServer
 
-<header class="header-container">
-    <div class="header-left">
-        <img src="icons/movie-icon.png" alt="Logo" class="logo" />
-        <h1 class="title">MOVIE EVENTS</h1>
-    </div>
-    <div class="header-right">
-        <button class="action-button">PLAN</button>
-        <button class="action-button">REGISTER</button>
-    </div>
-</header>
+<Header />
 
 <main>
     <div class="navigation-and-legend">
-        <div class="legend">
-            <div class="legend-item">
-                <span class="legend-color room-1"></span> Main Hall
-            </div>
-            <div class="legend-item">
-                <span class="legend-color room-2"></span> VIP Theater
-            </div>
-            <div class="legend-item">
-                <span class="legend-color room-default"></span> Other Rooms
-            </div>
-        </div>
-        <div class="month-navigation">
-            <button @onclick="PreviousMonth" class="nav-button">←</button>
-            <span class="month-text">@CurrentMonth.ToString("MMMM yyyy", CultureInfo.InvariantCulture)</span>
-            <button @onclick="NextMonth" class="nav-button">→</button>
-        </div>
+    <Legend LegendItems="@(new List<LegendItem>
+    {
+        new LegendItem { Label = "Main Hall", Color = "#36c8f5" },
+        new LegendItem { Label = "VIP Theater", Color = "#ffff00" }
+    })" />
+    <div class="month-navigation">
+        <button @onclick="PreviousMonth" class="nav-button">←</button>
+        <span class="month-text">@CurrentMonth.ToString("MMMM yyyy", CultureInfo.InvariantCulture)</span>
+        <button @onclick="NextMonth" class="nav-button">→</button>
+    </div>
     </div>
 
     <div class="calendar">
@@ -51,115 +34,53 @@
         <div class="calendar-body">
             @foreach (var week in Calendar)
             {
-                <CalendarDay Week="week" MovieEvents="ViewModel.MovieEvents" DayClass="GetDayClass" RoomClass="GetRoomClass" />
+                <CalendarDay Week="week" 
+                             MovieEvents="ViewModel.MovieEvents" 
+                             DayClass="GetDayClass" 
+                             RoomClass="GetRoomClass"
+                             OnDayClick="OpenPopup" />
             }
         </div>
     </div>
+
+    @if (IsPopupVisible)
+    {
+        <div class="popup-overlay">
+            <div class="popup">
+                <h2>Selecteer een film</h2>
+                <EditForm Model="NewMovieEvent" OnValidSubmit="SubmitMovieEvent">
+                    <div>
+                        <label>Kamer:</label>
+                        <select @bind="NewMovieEvent.Room.Name">
+                            <option value="Main Hall">Main Hall</option>
+                            <option value="VIP Theater">VIP Theater</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Tijdstip:</label>
+                        <select @bind="NewMovieEvent.Time">
+                            <option value="@SelectedDay.Date.AddHours(15)">15:00</option>
+                            <option value="@SelectedDay.Date.AddHours(19)">19:00</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Film:</label>
+                        <select @bind="NewMovieEvent.MovieId">
+                            @foreach (var movie in Movies)
+                            {
+                                <option value="@movie.Id">@movie.Title</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="popup-actions">
+                        <button type="submit" class="action-button">Opslaan</button>
+                        <button type="button" class="action-button" @onclick="ClosePopup">Annuleren</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    }
 </main>
-
-<footer class="footer-container">
-    <strong>HOWEST PRIME - BACKOFFICE</strong>
-</footer>
-
-@code {
-    private DateTime CurrentMonth = new DateTime(2025, 5, 1); // Mei 2025
-    private List<string> DaysOfWeek = new() { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
-    private List<List<DateTime?>> Calendar = new();
-
-    protected override async Task OnInitializedAsync()
-    {
-        await LoadMovieEvents();
-        GenerateCalendar();
-    }
-
-    private void GenerateCalendar()
-    {
-        Calendar.Clear();
-        var firstDayOfMonth = new DateTime(CurrentMonth.Year, CurrentMonth.Month, 1);
-        var daysInMonth = DateTime.DaysInMonth(CurrentMonth.Year, CurrentMonth.Month);
-
-        var currentDay = firstDayOfMonth;
-        var week = new List<DateTime?>();
-
-        // Vul lege dagen aan het begin van de maand
-        for (int i = 0; i < (int)firstDayOfMonth.DayOfWeek; i++)
-        {
-            week.Add(null);
-        }
-
-        // Vul de dagen van de maand
-        for (int day = 1; day <= daysInMonth; day++)
-        {
-            if (week.Count == 7)
-            {
-                Calendar.Add(week);
-                week = new List<DateTime?>();
-            }
-
-            week.Add(currentDay);
-            currentDay = currentDay.AddDays(1);
-        }
-
-        // Vul lege dagen aan het einde van de maand
-        while (week.Count < 7)
-        {
-            week.Add(null);
-        }
-
-        Calendar.Add(week);
-    }
-
-        private string GetDayClass(DateTime? day)
-    {
-        if (!day.HasValue)
-        {
-            
-            return "outside-month"; // Dagen die niet tot de maand behoren
-        }
-    
-        if (day.Value.Month != CurrentMonth.Month)
-        {
-            
-            return "outside-month"; // Dagen buiten de huidige maand
-        }
-    
-        if (day.Value < DateTime.Today)
-        {
-           
-            return "past-day"; // Dagen die al voorbij zijn
-        }
-    
-        return "future-day"; // Dagen die nog niet voorbij zijn
-    }
-    private async Task PreviousMonth()
-    {
-        CurrentMonth = CurrentMonth.AddMonths(-1); // Ga één maand terug
-        await LoadMovieEvents(); // Laad de film evenementen voor de nieuwe maand
-        GenerateCalendar(); // Genereer de kalender opnieuw
-    }
-
-    private async Task NextMonth()
-    {
-        CurrentMonth = CurrentMonth.AddMonths(1); // Ga één maand vooruit
-        await LoadMovieEvents(); // Laad de film evenementen voor de nieuwe maand
-        GenerateCalendar(); // Genereer de kalender opnieuw
-    }
-
-    private async Task LoadMovieEvents()
-    {
-        await ViewModel.LoadMovieEventsAsync(CurrentMonth.Month, CurrentMonth.Year);
-    }
-
-    private string GetRoomClass(string? roomName)
-    {
-        return roomName switch
-        {
-            "Main Hall" => "room-1",
-            "VIP Theater" => "room-2",
-            _ => "room-default"
-        };
-    }
-}
 
 <style>
 /* Algemene styling */
@@ -373,4 +294,218 @@
     border-bottom-left-radius: 1rem;
     border-bottom-right-radius: 1rem;
 }
+/* Achtergrond overlay */
+.popup-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+/* Inhoud van de popup */
+.popup-content {
+    background-color: white;
+    padding: 2rem;
+    border-radius: 16px;
+    width: 80%;
+    max-width: 800px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* Titel in de popup */
+.popup-content h3 {
+    margin-top: 0;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+/* Grid van films */
+.popup-content .movie-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+/* Filmkaartjes */
+.popup-content .movie-card {
+    background-color: #f9f9f9;
+    border-radius: 10px;
+    padding: 0.75rem;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s ease;
+}
+
+.popup-content .movie-card:hover {
+    transform: scale(1.03);
+}
+
+/* Afbeelding van film */
+.popup-content .movie-card img {
+    width: 100px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+}
+
+/* Film titel */
+.popup-content .movie-card span {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #333;
+}
+
+/* Kies-knop */
+.popup-content .movie-card button {
+    margin-top: 0.5rem;
+    background-color: #4caf50;
+    color: white;
+    border: none;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+
+.popup-content .movie-card button:hover {
+    background-color: #45a045;
+}
+
+/* Annuleer-knop onderaan */
+.popup-content > div:last-child button {
+    margin-top: 2rem;
+    background-color: #ddd;
+    color: #333;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.popup-content > div:last-child button:hover {
+    background-color: #ccc;
+}
+/* Overlay achter popup */
+.overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+/* Popup container */
+.popup {
+    background-color: white;
+    border-radius: 20px;
+    padding: 2rem;
+    width: 800px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Titel */
+.popup h2 {
+    margin: 0;
+    font-size: 1.75rem;
+    color: #333;
+    text-align: center;
+}
+
+/* Grid met films */
+.movie-list {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+}
+
+/* Individuele film */
+.movie-item {
+    background-color: #f8f8f8;
+    border-radius: 12px;
+    padding: 0.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+}
+
+.movie-item:hover {
+    transform: scale(1.03);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+}
+
+.movie-item.selected {
+    border-color: #0078d7;
+    background-color: #eef6ff;
+}
+
+/* Poster */
+.movie-item img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+}
+
+/* Titel onder poster */
+.movie-item span {
+    display: block;
+    font-size: 0.9rem;
+    color: #333;
+    font-weight: 500;
+}
+
+/* Knoppen onderaan */
+.button-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+/* Knop stijlen */
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+}
+
+.btn-primary {
+    background-color: #0078d7;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #0062b5;
+}
+
+.btn-secondary {
+    background-color: #e0e0e0;
+    color: #333;
+}
+
+.btn-secondary:hover {
+    background-color: #ccc;
+}
+
 </style>

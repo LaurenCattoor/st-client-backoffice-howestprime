@@ -1,0 +1,12 @@
+<div class="legend">
+    @foreach (var item in LegendItems)
+    {
+        <div class="legend-item">
+            <span class="legend-color" style="background-color:@item.Color"></span> @item.Label
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public List<LegendItem> LegendItems { get; set; } = new();
+}

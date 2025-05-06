@@ -1,0 +1,54 @@
+<header class="header-container">
+    <div class="header-left">
+        <img src="icons/movie-icon.png" alt="Logo" class="logo" />
+        <h1 class="title">MOVIE EVENTS</h1>
+    </div>
+    <div class="header-right">
+        <button class="action-button">PLAN</button>
+        <button class="action-button">REGISTER</button>
+    </div>
+</header>
+
+<style>
+.header-container {
+    background-color: #36c8f5;
+    color: white;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.logo {
+    width: 2rem;
+    height: 2rem;
+}
+
+.title {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.header-right .action-button {
+    background-color: #ec008c;
+    color: white;
+    font-weight: bold;
+    padding: 0.25rem 0.75rem;
+    border: none;
+    border-radius: 0.25rem;
+    margin-left: 0.5rem;
+    cursor: pointer;
+}
+
+.header-right .action-button:hover {
+    background-color: #ff3399;
+}
+</style>

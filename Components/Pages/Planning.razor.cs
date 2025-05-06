@@ -1,7 +1,156 @@
+using Howestprime.Backoffice.ApiClient.Models;
+using Microsoft.AspNetCore.Components;
 
 namespace Howestprime.Backoffice.Components.Pages
 {
     public partial class Planning
     {
+        private bool IsPopupVisible { get; set; } = false;
+        private DateTime SelectedDay { get; set; }
+        private List<Movie> Movies { get; set; } = new();
+        private MovieEvent NewMovieEvent { get; set; } = new();
+        private DateTime CurrentMonth = new DateTime(2025, 5, 1); // Mei 2025
+        private List<string> DaysOfWeek = new() { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
+        private List<List<DateTime?>> Calendar = new();
+
+        protected override async Task OnInitializedAsync()
+        {
+            await LoadMovies();
+            Console.WriteLine($"Movies loaded: {Movies.Count}");
+
+            await LoadMovieEvents();
+            Console.WriteLine($"Movie events loaded: {ViewModel.MovieEvents.Count()}");
+
+            GenerateCalendar();
+            Console.WriteLine($"Calendar generated with {Calendar.Count} weeks.");
+        }
+
+        private async Task LoadMovies()
+        {
+            // Haal de lijst met films op via de API
+            Movies = await ViewModel.GetMoviesAsync();
+        }
+
+        private async Task LoadMovieEvents()
+        {
+            // Haal de evenementen op via de ViewModel
+            await ViewModel.LoadMovieEventsAsync(CurrentMonth.Month, CurrentMonth.Year);
+        }
+
+        private void GenerateCalendar()
+        {
+            Calendar.Clear();
+            var firstDayOfMonth = new DateTime(CurrentMonth.Year, CurrentMonth.Month, 1);
+            var daysInMonth = DateTime.DaysInMonth(CurrentMonth.Year, CurrentMonth.Month);
+
+            var currentDay = firstDayOfMonth;
+            var week = new List<DateTime?>();
+
+            // Vul lege dagen aan het begin van de maand
+            for (int i = 0; i < (int)firstDayOfMonth.DayOfWeek; i++)
+            {
+                week.Add(null);
+            }
+
+            // Vul de dagen van de maand
+            for (int day = 1; day <= daysInMonth; day++)
+            {
+                if (week.Count == 7)
+                {
+                    Calendar.Add(week);
+                    week = new List<DateTime?>();
+                }
+
+                week.Add(currentDay);
+                currentDay = currentDay.AddDays(1);
+            }
+
+            // Vul lege dagen aan het einde van de maand
+            while (week.Count < 7)
+            {
+                week.Add(null);
+            }
+
+            Calendar.Add(week);
+        }
+
+        private void OpenPopup(DateTime day)
+        {
+            Console.WriteLine($"OpenPopup called for day: {day}");
+            SelectedDay = day;
+            NewMovieEvent = new MovieEvent
+            {
+                Time = day,
+                Room = new Room { Name = "Main Hall" },
+                MovieId = Movies.FirstOrDefault()?.Id
+            };
+            IsPopupVisible = true;
+        }
+
+        private void ClosePopup()
+        {
+            IsPopupVisible = false;
+        }
+
+        private async Task SubmitMovieEvent()
+        {
+            try
+            {
+                // Verstuur het nieuwe evenement naar de API
+                await ViewModel.AddMovieEventAsync(NewMovieEvent);
+                IsPopupVisible = false;
+
+                // Herlaad de evenementen
+                await LoadMovieEvents();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error submitting movie event: {ex.Message}");
+            }
+        }
+
+        private async Task PreviousMonth()
+        {
+            CurrentMonth = CurrentMonth.AddMonths(-1);
+            await LoadMovieEvents();
+            GenerateCalendar();
+        }
+
+        private async Task NextMonth()
+        {
+            CurrentMonth = CurrentMonth.AddMonths(1);
+            await LoadMovieEvents();
+            GenerateCalendar();
+        }
+
+        private string GetDayClass(DateTime? day)
+        {
+            if (!day.HasValue)
+            {
+                return "outside-month"; // Dagen die niet tot de maand behoren
+            }
+
+            if (day.Value.Month != CurrentMonth.Month)
+            {
+                return "outside-month"; // Dagen buiten de huidige maand
+            }
+
+            if (day.Value < DateTime.Today)
+            {
+                return "past-day"; // Dagen die al voorbij zijn
+            }
+
+            return "future-day"; // Dagen die nog niet voorbij zijn
+        }
+
+        private string GetRoomClass(string? roomName)
+        {
+            return roomName switch
+            {
+                "Main Hall" => "room-1",
+                "VIP Theater" => "room-2",
+                _ => "room-default"
+            };
+        }
     }
 }

@@ -1,0 +1,20 @@
+<div class="popup-overlay">
+    <div class="popup">
+        <h2>@Title</h2>
+        <EditForm Model="Model" OnValidSubmit="OnSubmit">
+            @ChildContent
+            <div class="popup-actions">
+                <button type="submit" class="action-button">Opslaan</button>
+                <button type="button" class="action-button" @onclick="OnCancel">Annuleren</button>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public object Model { get; set; } = new();
+    [Parameter] public EventCallback OnSubmit { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

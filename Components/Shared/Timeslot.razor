@@ -1,9 +1,11 @@
-<div class="event @(RoomClass)">
-    @Time.ToString("HH:mm") @Title
+@using Microsoft.AspNetCore.Components
+@using Howestprime.Backoffice.ApiClient.Models
+
+<div class="event @(RoomClass(MovieEvent.Room?.Name))">
+    @MovieEvent.Time.ToString("HH:mm") @MovieEvent.Movie?.Title
 </div>
 
 @code {
-    [Parameter] public string Title { get; set; } = string.Empty;
-    [Parameter] public DateTime Time { get; set; }
-    [Parameter] public string RoomClass { get; set; } = "room-default";
+    [Parameter] public ExtendedMovieEvent MovieEvent { get; set; } = new();
+    [Parameter] public Func<string?, string> RoomClass { get; set; } = _ => "room-default";
 }

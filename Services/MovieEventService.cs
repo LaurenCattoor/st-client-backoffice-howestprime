@@ -31,10 +31,16 @@ public class MovieEventService : IMovieEventService
         throw new NotImplementedException();
     }
 
-    public async Task<string> ScheduleMovieEventAsync(ScheduleMovieEventRequest eventRequest)
+   public async Task<string> ScheduleMovieEventAsync(ScheduleMovieEventRequest eventRequest)
     {
-        // Implementatie voor het plannen van een film evenement
-        throw new NotImplementedException();
+        var result = await _moviesClientApi.ScheduleMovieEvent(eventRequest);
+        if (result.IsSuccess)
+        {
+            return result.Value; // Retourneer het ID van het geplande evenement
+        }
+
+        Console.WriteLine($"Failed to schedule movie event: {result.Error?.Title} - {result.Error?.Detail}");
+        throw new Exception("Failed to schedule movie event.");
     }
 
     public async Task<MovieWithEvents> FindMovieByIdWithEventsAsync(string movieId)

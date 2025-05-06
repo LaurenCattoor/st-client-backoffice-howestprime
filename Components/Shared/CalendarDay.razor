@@ -3,7 +3,11 @@
 <div class="calendar-row">
     @foreach (var day in Week)
     {
-        <CalendarEntry Day="day" MovieEvents="MovieEvents.Where(e => e.Time.Date == day?.Date)" DayClass="@DayClass(day)" RoomClass="RoomClass" />
+        <CalendarEntry Day="day" 
+                       MovieEvents="MovieEvents.Where(e => e.Time.Date == day?.Date)" 
+                       DayClass="DayClass" 
+                       RoomClass="RoomClass" 
+                       OnDayClick="OnDayClick" />
     }
 </div>
 
@@ -12,5 +16,5 @@
     [Parameter] public IEnumerable<ExtendedMovieEvent> MovieEvents { get; set; } = Enumerable.Empty<ExtendedMovieEvent>();
     [Parameter] public Func<DateTime?, string> DayClass { get; set; } = _ => string.Empty;
     [Parameter] public Func<string?, string> RoomClass { get; set; } = _ => "room-default";
+    [Parameter] public EventCallback<DateTime> OnDayClick { get; set; }
 }
-
