@@ -10,3 +10,33 @@
 @code {
     [Parameter] public List<LegendItem> LegendItems { get; set; } = new();
 }
+
+<style>
+    .legend {
+    display: flex;
+    gap: 1rem;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #333;
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    display: inline-block;
+    border-radius: 2px;
+}
+
+.room-1 {
+    background-color: #36c8f5; /* blauw */
+}
+
+.room-2 {
+    background-color: #ffff00; /* geel */
+}
+
+</style>

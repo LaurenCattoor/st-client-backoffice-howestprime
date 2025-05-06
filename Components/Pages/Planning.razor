@@ -17,11 +17,7 @@
         new LegendItem { Label = "Main Hall", Color = "#36c8f5" },
         new LegendItem { Label = "VIP Theater", Color = "#ffff00" }
     })" />
-    <div class="month-navigation">
-        <button @onclick="PreviousMonth" class="nav-button">←</button>
-        <span class="month-text">@CurrentMonth.ToString("MMMM yyyy", CultureInfo.InvariantCulture)</span>
-        <button @onclick="NextMonth" class="nav-button">→</button>
-    </div>
+    <MonthNavigation CurrentMonth="CurrentMonth" OnPrevious="PreviousMonth" OnNext="NextMonth" />
     </div>
 
     <div class="calendar">
@@ -45,40 +41,36 @@
 
     @if (IsPopupVisible)
     {
-        <div class="popup-overlay">
-            <div class="popup">
-                <h2>Selecteer een film</h2>
-                <EditForm Model="NewMovieEvent" OnValidSubmit="SubmitMovieEvent">
-                    <div>
-                        <label>Kamer:</label>
-                        <select @bind="NewMovieEvent.Room.Name">
-                            <option value="Main Hall">Main Hall</option>
-                            <option value="VIP Theater">VIP Theater</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label>Tijdstip:</label>
-                        <select @bind="NewMovieEvent.Time">
-                            <option value="@SelectedDay.Date.AddHours(15)">15:00</option>
-                            <option value="@SelectedDay.Date.AddHours(19)">19:00</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label>Film:</label>
-                        <select @bind="NewMovieEvent.MovieId">
-                            @foreach (var movie in Movies)
-                            {
-                                <option value="@movie.Id">@movie.Title</option>
-                            }
-                        </select>
-                    </div>
-                    <div class="popup-actions">
-                        <button type="submit" class="action-button">Opslaan</button>
-                        <button type="button" class="action-button" @onclick="ClosePopup">Annuleren</button>
-                    </div>
-                </EditForm>
-            </div>
-        </div>
+        <Popup Title="Selecteer een film" OnClose="ClosePopup">
+            <EditForm Model="NewMovieEvent" OnValidSubmit="SubmitMovieEvent">
+                <div>
+                    <label>Kamer:</label>
+                    <select @bind="NewMovieEvent.Room.Name">
+                        <option value="Main Hall">Main Hall</option>
+                        <option value="VIP Theater">VIP Theater</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Tijdstip:</label>
+                    <select @bind="NewMovieEvent.Time">
+                        <option value="@SelectedDay.Date.AddHours(15)">15:00</option>
+                        <option value="@SelectedDay.Date.AddHours(19)">19:00</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Film:</label>
+                    <select @bind="NewMovieEvent.MovieId">
+                        @foreach (var movie in Movies)
+                        {
+                            <option value="@movie.Id">@movie.Title</option>
+                        }
+                    </select>
+                </div>
+                <div class="popup-actions">
+                    <button type="submit" class="action-button">Opslaan</button>
+                </div>
+            </EditForm>
+        </Popup>
     }
 </main>
 
@@ -160,42 +152,13 @@
     margin-bottom: 1rem;
 }
 
-.legend {
-    display: flex;
-    gap: 1rem;
-}
-
-.legend-item {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: #333;
-}
-
-.legend-color {
-    width: 12px;
-    height: 12px;
-    display: inline-block;
-    border-radius: 2px;
-}
-
-.room-1 {
-    background-color: #36c8f5; /* blauw */
-}
-
-.room-2 {
-    background-color: #ffff00; /* geel */
-}
-
-.room-default {
-    background-color: #ccc;
-}
-
 .month-navigation {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    justify-content: center; /* Centreer de navigatie horizontaal */
     font-weight: bold;
+    margin: 0 auto; /* Zorg ervoor dat het gecentreerd blijft */
+    text-align: center;
 }
 
 .nav-button {
@@ -206,9 +169,7 @@
     color: #333;
 }
 
-.nav-button:hover {
-    color: #000;
-}
+
 
 .month-text {
     font-size: 1.1rem;
@@ -221,7 +182,7 @@
     padding-left: 0.3rem;
     color: white;
     font-weight: bold;
-    font-size: 0.8rem;
+    font-size: 1rem;
 }
 
 .event.room-1 {
@@ -244,47 +205,6 @@
     margin-bottom: 20px;
 }
 
-.header-container {
-    background-color: #36c8f5;
-    color: white;
-    padding: 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-top-left-radius: 1rem;
-    border-top-right-radius: 1rem;
-}
-
-.header-left {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.logo {
-    width: 2rem;
-    height: 2rem;
-}
-
-.title {
-    font-size: 1.5rem;
-    font-weight: bold;
-}
-
-.header-right .action-button {
-    background-color: #ec008c;
-    color: white;
-    font-weight: bold;
-    padding: 0.25rem 0.75rem;
-    border: none;
-    border-radius: 0.25rem;
-    margin-left: 0.5rem;
-    cursor: pointer;
-}
-
-.header-right .action-button:hover {
-    background-color: #ff3399;
-}
 
 .footer-container {
     background-color: black;
@@ -293,219 +213,6 @@
     padding: 0.75rem;
     border-bottom-left-radius: 1rem;
     border-bottom-right-radius: 1rem;
-}
-/* Achtergrond overlay */
-.popup-overlay {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.6);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 9999;
-}
-
-/* Inhoud van de popup */
-.popup-content {
-    background-color: white;
-    padding: 2rem;
-    border-radius: 16px;
-    width: 80%;
-    max-width: 800px;
-    max-height: 90vh;
-    overflow-y: auto;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-}
-
-/* Titel in de popup */
-.popup-content h3 {
-    margin-top: 0;
-    font-size: 1.5rem;
-    margin-bottom: 1rem;
-    text-align: center;
-}
-
-/* Grid van films */
-.popup-content .movie-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    gap: 1.5rem;
-    margin-top: 1rem;
-}
-
-/* Filmkaartjes */
-.popup-content .movie-card {
-    background-color: #f9f9f9;
-    border-radius: 10px;
-    padding: 0.75rem;
-    text-align: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    transition: transform 0.2s ease;
-}
-
-.popup-content .movie-card:hover {
-    transform: scale(1.03);
-}
-
-/* Afbeelding van film */
-.popup-content .movie-card img {
-    width: 100px;
-    height: 150px;
-    object-fit: cover;
-    border-radius: 6px;
-    margin-bottom: 0.5rem;
-}
-
-/* Film titel */
-.popup-content .movie-card span {
-    display: block;
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: #333;
-}
-
-/* Kies-knop */
-.popup-content .movie-card button {
-    margin-top: 0.5rem;
-    background-color: #4caf50;
-    color: white;
-    border: none;
-    padding: 0.4rem 0.8rem;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.8rem;
-}
-
-.popup-content .movie-card button:hover {
-    background-color: #45a045;
-}
-
-/* Annuleer-knop onderaan */
-.popup-content > div:last-child button {
-    margin-top: 2rem;
-    background-color: #ddd;
-    color: #333;
-    border: none;
-    padding: 0.6rem 1.2rem;
-    border-radius: 6px;
-    font-size: 1rem;
-    cursor: pointer;
-}
-
-.popup-content > div:last-child button:hover {
-    background-color: #ccc;
-}
-/* Overlay achter popup */
-.overlay {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-}
-
-/* Popup container */
-.popup {
-    background-color: white;
-    border-radius: 20px;
-    padding: 2rem;
-    width: 800px;
-    max-height: 90vh;
-    overflow-y: auto;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-}
-
-/* Titel */
-.popup h2 {
-    margin: 0;
-    font-size: 1.75rem;
-    color: #333;
-    text-align: center;
-}
-
-/* Grid met films */
-.movie-list {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.25rem;
-}
-
-/* Individuele film */
-.movie-item {
-    background-color: #f8f8f8;
-    border-radius: 12px;
-    padding: 0.5rem;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    border: 2px solid transparent;
-}
-
-.movie-item:hover {
-    transform: scale(1.03);
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
-}
-
-.movie-item.selected {
-    border-color: #0078d7;
-    background-color: #eef6ff;
-}
-
-/* Poster */
-.movie-item img {
-    max-width: 100%;
-    height: auto;
-    border-radius: 8px;
-    margin-bottom: 0.5rem;
-}
-
-/* Titel onder poster */
-.movie-item span {
-    display: block;
-    font-size: 0.9rem;
-    color: #333;
-    font-weight: 500;
-}
-
-/* Knoppen onderaan */
-.button-row {
-    display: flex;
-    justify-content: flex-end;
-    gap: 1rem;
-    margin-top: 1rem;
-}
-
-/* Knop stijlen */
-.btn {
-    padding: 0.75rem 1.5rem;
-    border-radius: 10px;
-    font-size: 1rem;
-    font-weight: 500;
-    cursor: pointer;
-    border: none;
-}
-
-.btn-primary {
-    background-color: #0078d7;
-    color: white;
-}
-
-.btn-primary:hover {
-    background-color: #0062b5;
-}
-
-.btn-secondary {
-    background-color: #e0e0e0;
-    color: #333;
-}
-
-.btn-secondary:hover {
-    background-color: #ccc;
 }
 
 </style>
