@@ -4,18 +4,38 @@
 @using Howestprime.Backoffice.Components
 @using Howestprime.Backoffice.Services
 @using Howestprime.Backoffice.ApiClient.Models
-@inject MoviesClientApi MoviesClientApi
+@inject PlanningViewModel ViewModel
 @rendermode InteractiveServer
 
-<header>
-    <h1>Event Planning</h1>
+<header class="header-container">
+    <div class="header-left">
+        <img src="icons/movie-icon.png" alt="Logo" class="logo" />
+        <h1 class="title">MOVIE EVENTS</h1>
+    </div>
+    <div class="header-right">
+        <button class="action-button">PLAN</button>
+        <button class="action-button">REGISTER</button>
+    </div>
 </header>
 
 <main>
+    <div class="navigation-and-legend">
+    <div class="legend">
+        <div class="legend-item">
+            <span class="legend-color room-1"></span> Main Hall
+        </div>
+        <div class="legend-item">
+            <span class="legend-color room-2"></span> VIP Theater
+        </div>
+        <div class="legend-item">
+            <span class="legend-color room-default"></span> Other Rooms
+        </div>
+    </div>
     <div class="month-navigation">
-        <button @onclick="PreviousMonth">← Previous</button>
-        <span>@CurrentMonth.ToString("MMMM yyyy", CultureInfo.InvariantCulture)</span>
-        <button @onclick="NextMonth">Next →</button>
+        <button @onclick="PreviousMonth" class="nav-button">←</button>
+        <span class="month-text">@CurrentMonth.ToString("MMMM yyyy", CultureInfo.InvariantCulture)</span>
+        <button @onclick="NextMonth" class="nav-button">→</button>
+    </div>
     </div>
 
     <div class="calendar">
@@ -26,30 +46,34 @@
             }
         </div>
         <div class="calendar-body">
-    @foreach (var week in Calendar)
-    {
-        <div class="calendar-row">
-            @foreach (var day in week)
+            @foreach (var week in Calendar)
             {
-                <div class="calendar-cell @(GetDayClass(day))">
-                    @if (day.HasValue)
+                <div class="calendar-row">
+                    @foreach (var day in week)
                     {
-                        <span>@day.Value.Day</span>
-                        @foreach (var movieEvent in MovieEvents.Where(e => e.Time.Date == day.Value.Date))
-                        {
-                            Console.WriteLine($"Event Date: {movieEvent.Time.Date}, Calendar Day: {day.Value.Date}");
-                            <div class="event @(GetRoomClass(movieEvent.Room?.Name))">
-                                @movieEvent.Movie?.Title (@movieEvent.Time.ToString("HH:mm"))
-                            </div>
-                        }
+                        <div class="calendar-cell @(GetDayClass(day))">
+                            @if (day.HasValue)
+                            {
+                                <span>@day.Value.Day</span>
+                                @foreach (var movieEvent in ViewModel.MovieEvents.Where(e => e.Time.Date == day.Value.Date))
+                                {
+                                    <div class="event @(GetRoomClass(movieEvent.Room?.Name))">
+                                        @movieEvent.Time.ToString("HH:mm") @movieEvent.Movie?.Title
+                                    </div>
+                                }
+                            }
+                        </div>
                     }
                 </div>
             }
         </div>
-    }
-</div>
     </div>
 </main>
+
+<footer class="footer-container">
+    <strong>HOWEST PRIME - BACKOFFICE</strong>
+</footer>
+
 
 @code {
     private DateTime CurrentMonth = new DateTime(2025, 5, 1); // Mei 2025
@@ -76,7 +100,6 @@
         {
             week.Add(null);
         }
-
 
         // Vul de dagen van de maand
         for (int day = 1; day <= daysInMonth; day++)
@@ -138,19 +161,8 @@
 
     private async Task LoadMovieEvents()
     {
-    var result = await MoviesClientApi.FindMovieEventsForMonth(CurrentMonth.Month, CurrentMonth.Year);
-    if (result.IsSuccess && result.Value?.Data != null)
-    {
-        MovieEvents = result.Value.Data.ToList();
-        Console.WriteLine($"Loaded {MovieEvents.Count} movie events");
+        await ViewModel.LoadMovieEventsAsync(CurrentMonth.Month, CurrentMonth.Year);
     }
-    else
-    {
-        // Log de fout of toon een melding
-        Console.WriteLine($"Failed to load movie events: {result.Error?.Title} - {result.Error?.Detail}");
-        MovieEvents = new List<ExtendedMovieEvent>(); // Zorg ervoor dat de lijst leeg is bij een failure
-    }
-}
 
     private string GetRoomClass(string? roomName)
     {
@@ -164,33 +176,38 @@
 }
 
 <style>
+/* Algemene styling */
 .calendar {
-    max-width: 1000px;
-    margin: 0 auto;
+    margin: 0 10rem; /* 10rem marge links en rechts */
     border-radius: 10px;
     overflow: hidden;
-    background-color: #f9fcff;
+    background-color: #F4FAFC;
     box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+    width: calc(100% - 20rem); /* Zorg ervoor dat de kalender de resterende breedte gebruikt */
 }
 
-.calendar-header, .calendar-row {
+/* Header en rijen in de kalender */
+.calendar-header,
+.calendar-row {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(7, 1fr); /* Verdeel in 7 gelijke kolommen */
     gap: 5px; /* Ruimte tussen de vakjes */
+    margin-bottom: 5px;
 }
 
+/* Algemene cellen in de kalender */
 .calendar-cell {
     background-color: #f9f9f9; /* Standaard achtergrondkleur */
-    min-height: 100px;
+    min-height: 7.5rem;
     padding: 5px;
     position: relative;
     font-family: Arial, sans-serif;
     border: none; /* Verwijder de border */
-    box-shadow: 0 0 4px rgba(0, 0, 0, 0.1); /* Optionele subtiele schaduw */
 }
 
+/* Specifieke cellen voor verschillende dagtypes */
 .calendar-cell.past-day {
-    background-color: #e0e0e0; /* Grijze achtergrond voor dagen in het verleden */
+    background-color: #EDEEEE; /* Grijze achtergrond voor dagen in het verleden */
     color: #999; /* Grijze tekstkleur */
 }
 
@@ -200,72 +217,175 @@
 }
 
 .calendar-cell.outside-month {
-    background-color: #f0f8ff; /* Lichtblauwe achtergrond voor dagen buiten de maand */
+    background-color: #F4FAFC; /* Lichtblauwe achtergrond voor dagen buiten de maand */
     color: #aaa; /* Lichtere tekstkleur */
 }
 
+/* Headercellen (dagen van de week) */
 .calendar-cell.header {
-    background-color: #f5faff;
+    display: flex;
+    background-color: #F4FAFC;
     font-weight: bold;
-    text-align: center;
-    color: #555;
-    padding: 10px 0;
-    border: none; /* Verwijder de border */
+    align-items: center; /* Verticaal centreren */
+    justify-content: center; /* Horizontaal centreren */
+    color: #555555;
+    min-height: 3rem; /* Zorg ervoor dat de header een vaste hoogte heeft */
 }
 
+/* Datum in de cellen */
 .calendar-cell span {
     font-weight: bold;
-    color: deeppink;
+    color: #E73698;
     position: absolute;
     top: 5px;
     left: 5px;
 }
 
-.month-navigation {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 20px;
-    gap: 10px;
-}
+/* Maandnavigatie */
+ .navigation-and-legend {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 1rem;
+        font-family: sans-serif;
+        font-size: 1rem;
+        margin-top: 0.5rem;
+        margin-bottom: 1rem;
+    }
 
-.month-navigation button {
-    background-color: #007bff;
-    color: white;
-    border: none;
-    padding: 5px 10px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 1rem;
-}
+    .legend {
+        display: flex;
+        gap: 1rem;
+    }
 
-.month-navigation button:hover {
-    background-color: #0056b3;
-}
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #333;
+    }
 
-.month-navigation span {
-    font-size: 1.2rem;
-    font-weight: bold;
-}
+    .legend-color {
+        width: 12px;
+        height: 12px;
+        display: inline-block;
+        border-radius: 2px;
+    }
 
+    .room-1 {
+        background-color: #36c8f5; /* blauw */
+    }
+
+    .room-2 {
+        background-color: #ffff00; /* geel */
+    }
+
+    .room-default {
+        background-color: #ccc;
+    }
+
+    .month-navigation {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-weight: bold;
+    }
+
+    .nav-button {
+        background: none;
+        border: none;
+        font-size: 1.2rem;
+        cursor: pointer;
+        color: #333;
+    }
+
+    .nav-button:hover {
+        color: #000;
+    }
+
+    .month-text {
+        font-size: 1.1rem;
+    }
+
+/* Evenementen in de kalender */
 .event {
-    margin-top: 5px;
-    padding: 5px;
-    border-radius: 5px;
+    margin-top: 1.5rem;
+    border-radius: 0.5rem;
+    padding-left: 0.3rem;
     color: white;
-    font-size: 0.9rem;
-    text-align: center;
+    font-weight: bold;
+    font-size: 0.8rem;
 }
 
 .event.room-1 {
-    background-color: #007bff; /* Blauw voor Room 1 */
+    background-color: #44C8F5; /* Blauw voor Room 1 */
 }
 
 .event.room-2 {
-    background-color: #ffc107; /* Geel voor Room 2 */
+    background-color: #f9f911; /* Geel voor Room 2 */
 }
 
 .event.room-default {
     background-color: #28a745; /* Groen voor andere kamers */
 }
+
+/* Navigatie en legende */
+.navigation-and-legend {
+    display: flex;
+    justify-content: space-between; /* Zorg voor ruimte tussen de maandnavigatie en de legende */
+    align-items: center; /* Centreer de items verticaal */
+    margin-bottom: 20px;
+}
+
+.header-container {
+        background-color: #36c8f5;
+        color: white;
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top-left-radius: 1rem;
+        border-top-right-radius: 1rem;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .logo {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .title {
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+
+    .header-right .action-button {
+        background-color: #ec008c;
+        color: white;
+        font-weight: bold;
+        padding: 0.25rem 0.75rem;
+        border: none;
+        border-radius: 0.25rem;
+        margin-left: 0.5rem;
+        cursor: pointer;
+    }
+
+    .header-right .action-button:hover {
+        background-color: #ff3399;
+    }
+
+    .footer-container {
+        background-color: black;
+        color: white;
+        text-align: center;
+        padding: 0.75rem;
+        border-bottom-left-radius: 1rem;
+        border-bottom-right-radius: 1rem;
+    }
+
 </style>
