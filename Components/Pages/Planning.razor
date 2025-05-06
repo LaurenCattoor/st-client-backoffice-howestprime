@@ -8,7 +8,7 @@
 
 @rendermode InteractiveServer
 
-<Header />
+<Header title="MOVIE EVENTS" />
 
 <main>
     <div class="navigation-and-legend">
@@ -73,8 +73,12 @@
         </Popup>
     }
 </main>
+<Footer />
 
 <style>
+main{
+    background-color: #F4FAFC;
+}    
 /* Algemene styling */
 .calendar {
     margin: 0 10rem; /* 10rem marge links en rechts */
@@ -191,6 +195,7 @@
 
 .event.room-2 {
     background-color: #f9f911; /* Geel voor Room 2 */
+    color: black; /* Zwart voor tekst in Room 2 */
 }
 
 .event.room-default {

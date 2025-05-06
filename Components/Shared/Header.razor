@@ -1,13 +1,29 @@
 <header class="header-container">
     <div class="header-left">
         <img src="icons/movie-icon.png" alt="Logo" class="logo" />
-        <h1 class="title">MOVIE EVENTS</h1>
+        <h1 class="title">@Title</h1>
     </div>
     <div class="header-right">
-        <button class="action-button">PLAN</button>
-        <button class="action-button">REGISTER</button>
+        <button class="action-button" @onclick="NavigateToPlan">Plan</button>
+        <button class="action-button" @onclick="NavigateToRegister">Register</button>
     </div>
 </header>
+
+@code {
+    [Parameter] public string Title { get; set; } = "MOVIE EVENTS";
+
+    [Inject] private NavigationManager NavigationManager { get; set; } = default!;
+
+    private void NavigateToPlan()
+    {
+        NavigationManager.NavigateTo("/");
+    }
+
+    private void NavigateToRegister()
+    {
+        NavigationManager.NavigateTo("/register");
+    }
+}
 
 <style>
 .header-container {
