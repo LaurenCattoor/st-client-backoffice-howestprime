@@ -2,12 +2,14 @@ using Howestprime.Backoffice.ApiClient;
 using Howestprime.Backoffice.Components;
 using Howestprime.Backoffice.Services;
 using Howestprime.Backoffice.ViewModels;
+using Howestprime.Backoffice.ViewModels.Register;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddScoped<IMovieEventService, MovieEventService>();
 builder.Services.AddScoped<IMovieService, MovieService>();
 builder.Services.AddScoped<PlanningViewModel>();
+builder.Services.AddScoped<RegisterViewModel>();
 
 
 builder.Services.AddRazorComponents()

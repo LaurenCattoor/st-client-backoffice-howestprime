@@ -1,9 +1,217 @@
 @page "/register"
 @using Howestprime.Backoffice.ApiClient.Models.Requests
 @using Howestprime.Backoffice.Components.Shared
+@using Howestprime.Backoffice.ViewModels.Register
+@inject RegisterViewModel ViewModel
 @rendermode InteractiveServer
 
-<Header title="MOVIE REGISTRATION" />
+<Header Title="MOVIE REGISTRATION" />
 
 <main>
+    <div class="container">
+        <div class="form-preview-wrapper">
+            <!-- Linkerkant: formulier -->
+            <div class="form-section">
+                <h2>Movie Registration</h2>
+
+                <EditForm Model="ViewModel.Movie" OnValidSubmit="RegisterMovieAsync">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input class="form-control" @bind="ViewModel.Movie.Title" />
+                        <ValidationMessage For="@(() => ViewModel.Movie.Title)" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Genre</label>
+                        <input class="form-control" @bind="ViewModel.Movie.Genre" />
+                        <ValidationMessage For="@(() => ViewModel.Movie.Genre)" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea class="form-control" rows="3" @bind="ViewModel.Movie.Description"></textarea>
+                        <ValidationMessage For="@(() => ViewModel.Movie.Description)" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Release Year</label>
+                        <input class="form-control" type="number" @bind="ViewModel.Movie.Year" />
+                        <ValidationMessage For="@(() => ViewModel.Movie.Year)" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Duration (minutes)</label>
+                        <input class="form-control" type="number" @bind="ViewModel.Movie.Duration" />
+                        <ValidationMessage For="@(() => ViewModel.Movie.Duration)" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Actors</label>
+                        <input class="form-control" @bind="ViewModel.Movie.Actors" />
+                        <ValidationMessage For="@(() => ViewModel.Movie.Actors)" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Age Rating</label>
+                        <input class="form-control" type="number" @bind="ViewModel.Movie.AgeRating" />
+                        <ValidationMessage For="@(() => ViewModel.Movie.AgeRating)" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Poster URL</label>
+                        <input class="form-control" @bind="ViewModel.Movie.PosterUrl" />
+                        <ValidationMessage For="@(() => ViewModel.Movie.PosterUrl)" />
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(ViewModel.SuccessMessage) ||!string.IsNullOrEmpty(ViewModel.ErrorMessage))
+                    {
+                        <div class="alert-error">@ViewModel.ErrorMessage</div>
+                    }
+                    @if (!string.IsNullOrEmpty(ViewModel.SuccessMessage) && string.IsNullOrEmpty(ViewModel.ErrorMessage))
+                    {
+                        <div class="alert-success">@ViewModel.SuccessMessage</div>
+                    }
+
+                    <button class="btn-register" type="submit">Register Movie</button>
+                </EditForm>
+            </div>
+
+            <!-- Rechterkant: preview -->
+            <div class="poster-preview">
+                <h3>Poster Preview</h3>
+                @if (!string.IsNullOrEmpty(ViewModel.Movie.PosterUrl))
+                {
+                    <img src="@ViewModel.Movie.PosterUrl" alt="Movie poster" />
+                }
+                else
+                {
+                    <p>No poster available</p>
+                }
+            </div>
+        </div>
+    </div>
 </main>
+
+<Footer />
+
+<style>
+    .container {
+        padding: 1.5rem;
+    }
+
+    .form-preview-wrapper {
+        display: flex;
+        gap: 2rem;
+        align-items: flex-start;
+    }
+
+    /* Linkerkant */
+    .form-section {
+        flex: 2;
+        background: #fff;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-section h2 {
+        margin-bottom: 1rem;
+        color: #1e1e1e;
+        font-weight: bold;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+        color: #333;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 1rem;
+        transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #00bfff;
+        box-shadow: 0 0 0 2px rgba(0, 191, 255, 0.2);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+    }
+
+    /* Succesbericht */
+    .alert-success {
+        margin-top: 0.75rem;
+        background-color: #d4edda;
+        padding: 0.75rem;
+        border-radius: 6px;
+        color: #155724;
+    }
+
+    .alert-error {
+    background-color: red;
+    margin-top: 0.75rem;
+        background-color: #d4edda;
+        padding: 0.75rem;
+        border-radius: 6px;
+    }
+
+    /* Knop */
+    .btn-register {
+        background-color: #00bfff;
+        color: white;
+        padding: 0.6rem 1.5rem;
+        border: none;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 1rem;
+        transition: background-color 0.2s;
+    }
+
+    .btn-register:hover {
+        background-color: #00a7cc;
+    }
+
+    /* Rechterkant: preview */
+    .poster-preview {
+        flex: 1;
+        background: #fff;
+        padding: 1rem;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .poster-preview h3 {
+        color: deeppink;
+        margin-bottom: 1rem;
+    }
+
+    .poster-preview img {
+        max-width: 100%;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+</style>
+
+@code {
+    private async Task RegisterMovieAsync()
+    {
+        await ViewModel.AddMovieAsync();
+    }
+}
