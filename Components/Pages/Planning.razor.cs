@@ -14,7 +14,7 @@ namespace Howestprime.Backoffice.Components.Pages
         private List<string> DaysOfWeek = new() { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
         private List<List<DateTime?>> Calendar = new();
 
-        protected async Task OnInitializedAsync()
+        protected override async Task OnInitializedAsync()
         {
             await LoadMovies();
             Console.WriteLine($"Movies loaded: {Movies.Count}");
