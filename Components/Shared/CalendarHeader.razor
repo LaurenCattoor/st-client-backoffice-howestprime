@@ -1,0 +1,11 @@
+<div class="calendar-header">
+    @foreach (var day in DaysOfWeek)
+    {
+        <div class="calendar-cell header">@day</div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public IEnumerable<string> DaysOfWeek { get; set; } = Enumerable.Empty<string>();
+}

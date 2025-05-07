@@ -21,12 +21,7 @@
     </div>
 
     <div class="calendar">
-        <div class="calendar-header">
-            @foreach (var day in DaysOfWeek)
-            {
-                <div class="calendar-cell header">@day</div>
-            }
-        </div>
+        <CalendarHeader DaysOfWeek="DaysOfWeek" />
         <div class="calendar-body">
             @foreach (var week in Calendar)
             {
