@@ -80,17 +80,7 @@
             </div>
 
             <!-- Rechterkant: preview -->
-            <div class="poster-preview">
-                <h3>Poster Preview</h3>
-                @if (!string.IsNullOrEmpty(ViewModel.Movie.PosterUrl))
-                {
-                    <img src="@ViewModel.Movie.PosterUrl" alt="Movie poster" />
-                }
-                else
-                {
-                    <p>No poster available</p>
-                }
-            </div>
+            <PosterPreview PosterUrl="ViewModel.Movie.PosterUrl" />
         </div>
     </div>
 </main>
@@ -208,10 +198,3 @@
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     }
 </style>
-
-@code {
-    private async Task RegisterMovieAsync()
-    {
-        await ViewModel.AddMovieAsync();
-    }
-}

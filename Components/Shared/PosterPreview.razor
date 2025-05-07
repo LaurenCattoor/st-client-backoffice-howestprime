@@ -1,0 +1,12 @@
+<div class="poster-preview">
+    <h3>Poster Preview</h3>
+    @if (!string.IsNullOrEmpty(PosterUrl) || !string.IsNullOrWhiteSpace(PosterUrl))
+    {
+        <img src="@PosterUrl" alt="Movie poster" />
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string PosterUrl { get; set; } 
+}
