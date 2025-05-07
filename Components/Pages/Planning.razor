@@ -76,12 +76,21 @@
 <Footer />
 
 <style>
-main{
+html {
+    height: 100%;
+}
+
+main {
+    flex: 1; /* Laat main de resterende ruimte innemen */
     background-color: #F4FAFC;
-}    
+    display: flex;
+    flex-direction: column;
+}
+
 /* Algemene styling */
 .calendar {
     margin: 0 10rem; /* 10rem marge links en rechts */
+    margin-bottom: 2rem; /* Ruimte onder de kalender */
     border-radius: 10px;
     overflow: hidden;
     background-color: #F4FAFC;
@@ -194,7 +203,7 @@ main{
 }
 
 .event.room-2 {
-    background-color: #f9f911; /* Geel voor Room 2 */
+    background-color: #FFFF00; /* Geel voor Room 2 */
     color: black; /* Zwart voor tekst in Room 2 */
 }
 
@@ -208,16 +217,6 @@ main{
     justify-content: space-between; /* Zorg voor ruimte tussen de maandnavigatie en de legende */
     align-items: center; /* Centreer de items verticaal */
     margin-bottom: 20px;
-}
-
-
-.footer-container {
-    background-color: black;
-    color: white;
-    text-align: center;
-    padding: 0.75rem;
-    border-bottom-left-radius: 1rem;
-    border-bottom-right-radius: 1rem;
 }
 
 </style>
