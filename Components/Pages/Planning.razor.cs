@@ -13,6 +13,7 @@ namespace Howestprime.Backoffice.Components.Pages
         private DateTime CurrentMonth = new DateTime(2025, 5, 1); // Mei 2025
         private List<string> DaysOfWeek = new() { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
         private List<List<DateTime?>> Calendar = new();
+        private string ErrorMessage { get; set; } = string.Empty;
 
         protected override async Task OnInitializedAsync()
         {
@@ -100,13 +101,14 @@ namespace Howestprime.Backoffice.Components.Pages
                 // Verstuur het nieuwe evenement naar de API
                 await ViewModel.AddMovieEventAsync(NewMovieEvent);
                 IsPopupVisible = false;
+                ErrorMessage = string.Empty; // Reset de foutmelding
 
                 // Herlaad de evenementen
                 await LoadMovieEvents();
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error submitting movie event: {ex.Message}");
+                ErrorMessage = $"Error submitting movie event: {ex.Message}";
             }
         }
 

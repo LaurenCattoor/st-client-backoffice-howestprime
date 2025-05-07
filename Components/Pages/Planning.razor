@@ -11,13 +11,18 @@
 <Header title="MOVIE EVENTS" />
 
 <main>
-    <div class="navigation-and-legend">
-    <Legend LegendItems="@(new List<LegendItem>
+    @if (!string.IsNullOrEmpty(ErrorMessage))
     {
-        new LegendItem { Label = "Room 1", Color = "#36c8f5" },
-        new LegendItem { Label = "Room 2", Color = "#ffff00" }
-    })" />
-    <MonthNavigation CurrentMonth="CurrentMonth" OnPrevious="PreviousMonth" OnNext="NextMonth" />
+        <div class="alert-error">@ErrorMessage</div>
+    }
+
+    <div class="navigation-and-legend">
+        <Legend LegendItems="@(new List<LegendItem>
+        {
+            new LegendItem { Label = "Room 1", Color = "#36c8f5" },
+            new LegendItem { Label = "Room 2", Color = "#ffff00" }
+        })" />
+        <MonthNavigation CurrentMonth="CurrentMonth" OnPrevious="PreviousMonth" OnNext="NextMonth" />
     </div>
 
     <div class="calendar">
@@ -37,10 +42,10 @@
     @if (IsPopupVisible)
     {
         <PopupForm NewMovieEvent="NewMovieEvent" 
-                SelectedDay="SelectedDay" 
-                Movies="Movies" 
-                OnClose="ClosePopup" 
-                OnSubmit="SubmitMovieEvent" />
+                   SelectedDay="SelectedDay" 
+                   Movies="Movies" 
+                   OnClose="ClosePopup" 
+                   OnSubmit="SubmitMovieEvent" />
     }
 </main>
 <Footer />

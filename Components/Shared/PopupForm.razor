@@ -1,12 +1,17 @@
 @using Howestprime.Backoffice.ApiClient.Models
 
 <Popup Title="Selecteer een film" OnClose="OnClose">
+    @if (!string.IsNullOrEmpty(ErrorMessage))
+    {
+        <div class="alert-error">@ErrorMessage</div>
+    }
+
     <EditForm Model="NewMovieEvent" OnValidSubmit="OnSubmit">
         <div>
             <label>Kamer:</label>
             <select @bind="NewMovieEvent.Room.Name">
-                <option value="Main Hall">Main Hall</option>
-                <option value="VIP Theater">VIP Theater</option>
+                <option value="Room 1">Room 1</option>
+                <option value="Room 2">Room 2</option>
             </select>
         </div>
         <div>
@@ -32,6 +37,9 @@
 </Popup>
 
 @code {
+    [Parameter]
+    public string ErrorMessage { get; set; } = string.Empty;
+
     [Parameter]
     public MovieEvent NewMovieEvent { get; set; } = new MovieEvent();
 
