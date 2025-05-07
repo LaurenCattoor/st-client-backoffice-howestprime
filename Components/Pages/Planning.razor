@@ -14,8 +14,8 @@
     <div class="navigation-and-legend">
     <Legend LegendItems="@(new List<LegendItem>
     {
-        new LegendItem { Label = "Main Hall", Color = "#36c8f5" },
-        new LegendItem { Label = "VIP Theater", Color = "#ffff00" }
+        new LegendItem { Label = "Room 1", Color = "#36c8f5" },
+        new LegendItem { Label = "Room 2", Color = "#ffff00" }
     })" />
     <MonthNavigation CurrentMonth="CurrentMonth" OnPrevious="PreviousMonth" OnNext="NextMonth" />
     </div>
@@ -36,36 +36,11 @@
 
     @if (IsPopupVisible)
     {
-        <Popup Title="Selecteer een film" OnClose="ClosePopup">
-            <EditForm Model="NewMovieEvent" OnValidSubmit="SubmitMovieEvent">
-                <div>
-                    <label>Kamer:</label>
-                    <select @bind="NewMovieEvent.Room.Name">
-                        <option value="Main Hall">Main Hall</option>
-                        <option value="VIP Theater">VIP Theater</option>
-                    </select>
-                </div>
-                <div>
-                    <label>Tijdstip:</label>
-                    <select @bind="NewMovieEvent.Time">
-                        <option value="@SelectedDay.Date.AddHours(15)">15:00</option>
-                        <option value="@SelectedDay.Date.AddHours(19)">19:00</option>
-                    </select>
-                </div>
-                <div>
-                    <label>Film:</label>
-                    <select @bind="NewMovieEvent.MovieId">
-                        @foreach (var movie in Movies)
-                        {
-                            <option value="@movie.Id">@movie.Title</option>
-                        }
-                    </select>
-                </div>
-                <div class="popup-actions">
-                    <button type="submit" class="action-button">Opslaan</button>
-                </div>
-            </EditForm>
-        </Popup>
+        <PopupForm NewMovieEvent="NewMovieEvent" 
+                SelectedDay="SelectedDay" 
+                Movies="Movies" 
+                OnClose="ClosePopup" 
+                OnSubmit="SubmitMovieEvent" />
     }
 </main>
 <Footer />

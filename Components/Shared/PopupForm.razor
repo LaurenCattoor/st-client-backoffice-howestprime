@@ -1,0 +1,49 @@
+@using Howestprime.Backoffice.ApiClient.Models
+
+<Popup Title="Selecteer een film" OnClose="OnClose">
+    <EditForm Model="NewMovieEvent" OnValidSubmit="OnSubmit">
+        <div>
+            <label>Kamer:</label>
+            <select @bind="NewMovieEvent.Room.Name">
+                <option value="Main Hall">Main Hall</option>
+                <option value="VIP Theater">VIP Theater</option>
+            </select>
+        </div>
+        <div>
+            <label>Tijdstip:</label>
+            <select @bind="NewMovieEvent.Time">
+                <option value="@SelectedDay.Date.AddHours(15)">15:00</option>
+                <option value="@SelectedDay.Date.AddHours(19)">19:00</option>
+            </select>
+        </div>
+        <div>
+            <label>Film:</label>
+            <select @bind="NewMovieEvent.MovieId">
+                @foreach (var movie in Movies)
+                {
+                    <option value="@movie.Id">@movie.Title</option>
+                }
+            </select>
+        </div>
+        <div class="popup-actions">
+            <button type="submit" class="action-button">Opslaan</button>
+        </div>
+    </EditForm>
+</Popup>
+
+@code {
+    [Parameter]
+    public MovieEvent NewMovieEvent { get; set; } = new MovieEvent();
+
+    [Parameter]
+    public DateTime SelectedDay { get; set; }
+
+    [Parameter]
+    public IEnumerable<Movie> Movies { get; set; } = Enumerable.Empty<Movie>();
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    [Parameter]
+    public EventCallback OnSubmit { get; set; }
+}
