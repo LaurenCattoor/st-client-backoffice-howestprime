@@ -27,8 +27,8 @@ public class PlanningViewModel
         // Maak een ScheduleMovieEventRequest aan
         var request = new ScheduleMovieEventRequest
         {
-            MovieId = Guid.Parse(newEvent.MovieId ?? Guid.Empty.ToString()), // Converteer MovieId naar Guid
-            RoomId = Guid.Parse(newEvent.Room?.Id ?? Guid.Empty.ToString()), // Converteer RoomId naar Guid
+            MovieId = Guid.Parse(newEvent.MovieId), // Converteer MovieId naar Guid
+            RoomId = Guid.Parse(newEvent.Room.Id), // Converteer RoomId naar Guid
             StartDate = newEvent.Time // Gebruik de tijd van het evenement
         };
 
@@ -39,6 +39,6 @@ public class PlanningViewModel
     public async Task<List<Movie>> GetMoviesAsync()
     {
         // Zorg ervoor dat je een service hebt die de films ophaalt
-        return await _movieService.GetMoviesAsync();
+        return await _movieService.GetMoviesAsync(null, null, userRole: "Manager");
     }
 }

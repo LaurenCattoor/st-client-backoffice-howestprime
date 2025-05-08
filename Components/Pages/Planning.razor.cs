@@ -1,5 +1,6 @@
 using System;
 using Howestprime.Backoffice.ApiClient.Models;
+using SharedRoom = Howestprime.Backoffice.Components.Shared.Room;
 using Microsoft.AspNetCore.Components;
 
 namespace Howestprime.Backoffice.Components.Pages
@@ -26,6 +27,13 @@ namespace Howestprime.Backoffice.Components.Pages
             GenerateCalendar();
             Console.WriteLine($"Calendar generated with {Calendar.Count} weeks.");
         }
+
+    
+        private static readonly IList<SharedRoom> Rooms = new List<SharedRoom>
+        {
+            new SharedRoom("f38145ab-9f1e-4778-90f4-b911fb5e15a7", "Room 1", 100),
+            new SharedRoom("45bfe58a-c9ba-44b6-911e-c1387f6e1ace", "Room 2", 200)
+        };
 
         private async Task LoadMovies()
         {
@@ -150,8 +158,8 @@ namespace Howestprime.Backoffice.Components.Pages
         {
             return roomName switch
             {
-                "Main Hall" => "room-1",
-                "VIP Theater" => "room-2",
+                "Room 1" => "room-1",
+                "Room 2" => "room-2",
                 _ => "room-default"
             };
         }

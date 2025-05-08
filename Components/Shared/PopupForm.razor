@@ -1,22 +1,21 @@
 @using Howestprime.Backoffice.ApiClient.Models
 
 <Popup Title="Selecteer een film" OnClose="OnClose">
-    @if (!string.IsNullOrEmpty(ErrorMessage))
-    {
-        <div class="alert-error">@ErrorMessage</div>
-    }
-
     <EditForm Model="NewMovieEvent" OnValidSubmit="OnSubmit">
         <div>
             <label>Kamer:</label>
-            <select @bind="NewMovieEvent.Room.Name">
-                <option value="Room 1">Room 1</option>
-                <option value="Room 2">Room 2</option>
+            <select @bind="NewMovieEvent.Room.Id">
+                <option value="" disabled selected>Select a room</option>
+                @foreach (var room in Rooms)
+                {
+                    <option value="@room.Id">@room.Name</option>
+                }
             </select>
         </div>
         <div>
             <label>Tijdstip:</label>
             <select @bind="NewMovieEvent.Time">
+                <option value="" disabled selected>Select an hour</option>
                 <option value="@SelectedDay.Date.AddHours(15)">15:00</option>
                 <option value="@SelectedDay.Date.AddHours(19)">19:00</option>
             </select>
@@ -24,6 +23,7 @@
         <div>
             <label>Film:</label>
             <select @bind="NewMovieEvent.MovieId">
+                <option value="" disabled selected>Selecteer een film</option>
                 @foreach (var movie in Movies)
                 {
                     <option value="@movie.Id">@movie.Title</option>
@@ -38,9 +38,6 @@
 
 @code {
     [Parameter]
-    public string ErrorMessage { get; set; } = string.Empty;
-
-    [Parameter]
     public MovieEvent NewMovieEvent { get; set; } = new MovieEvent();
 
     [Parameter]
@@ -48,6 +45,9 @@
 
     [Parameter]
     public IEnumerable<Movie> Movies { get; set; } = Enumerable.Empty<Movie>();
+
+    [Parameter]
+    public IEnumerable<Room> Rooms { get; set; } = Enumerable.Empty<Room>();
 
     [Parameter]
     public EventCallback OnClose { get; set; }
