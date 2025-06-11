@@ -2,9 +2,9 @@ name: Build & Deploy Backoffice Client
 
 on:
   push:
-    paths:
-      - 'Client.Backoffice/**'
-    branches: [main]
+    branches:
+      - main  # of 'master' of welke branch jij gebruikt
+
 
 jobs:
   build:
