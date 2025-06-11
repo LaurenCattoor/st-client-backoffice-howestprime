@@ -3,8 +3,7 @@ name: Build & Deploy Backoffice Client
 on:
   push:
     branches:
-      - main  # of 'master' of welke branch jij gebruikt
-
+      - main  # of 'master' als je die gebruikt
 
 jobs:
   build:
@@ -20,8 +19,8 @@ jobs:
 
       - name: Restore and Publish
         run: |
-          dotnet restore
-          dotnet publish -c Release -o build
+          dotnet restore ./st-client-backoffice-LaurenCattoor.sln
+          dotnet publish ./Howestprime.Backoffice.csproj -c Release -o build
 
       - name: Zip the release
         run: |
