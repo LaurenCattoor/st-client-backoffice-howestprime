@@ -1,0 +1,118 @@
+﻿
+main {
+    flex: 1; /* Laat main de resterende ruimte innemen */
+    background-color: #F4FAFC;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Algemene styling */
+.calendar {
+    margin: 0 10rem; /* 10rem marge links en rechts */
+    margin-bottom: 2.5rem; /* Ruimte onder de kalender */
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #F4FAFC;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+    width: calc(100% - 20rem); /* Zorg ervoor dat de kalender de resterende breedte gebruikt */
+}
+
+/* Header en rijen in de kalender */
+.calendar-header,
+.calendar-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr); /* Verdeel in 7 gelijke kolommen */
+    gap: 5px; /* Ruimte tussen de vakjes */
+    margin-bottom: 5px;
+}
+
+/* Algemene cellen in de kalender */
+.calendar-cell {
+    background-color: #f9f9f9; /* Standaard achtergrondkleur */
+    min-height: 7.5rem;
+    padding: 5px;
+    position: relative;
+    font-family: Arial, sans-serif;
+    border: none; /* Verwijder de border */
+}
+
+    /* Specifieke cellen voor verschillende dagtypes */
+    .calendar-cell.past-day {
+        background-color: #EDEEEE; /* Grijze achtergrond voor dagen in het verleden */
+        color: #999; /* Grijze tekstkleur */
+    }
+
+    .calendar-cell.future-day {
+        background-color: #ffffff; /* Witte achtergrond voor toekomstige dagen */
+        color: #333; /* Donkere tekstkleur */
+    }
+
+    .calendar-cell.outside-month {
+        background-color: #F4FAFC; /* Lichtblauwe achtergrond voor dagen buiten de maand */
+        color: #aaa; /* Lichtere tekstkleur */
+    }
+
+    /* Headercellen (dagen van de week) */
+    .calendar-cell.header {
+        display: flex;
+        background-color: #F4FAFC;
+        font-weight: bold;
+        align-items: center; /* Verticaal centreren */
+        justify-content: center; /* Horizontaal centreren */
+        color: #555555;
+        min-height: 3rem; /* Zorg ervoor dat de header een vaste hoogte heeft */
+    }
+
+    /* Datum in de cellen */
+    .calendar-cell span {
+        font-weight: bold;
+        color: #E73698;
+        position: absolute;
+        top: 5px;
+        left: 5px;
+    }
+
+/* Maandnavigatie */
+.navigation-and-legend {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    font-family: sans-serif;
+    font-size: 1rem;
+    margin-top: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+
+
+/* Evenementen in de kalender */
+.event {
+    margin-top: 1.5rem;
+    border-radius: 0.5rem;
+    padding-left: 0.3rem;
+    color: white;
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+    .event.room-1 {
+        background-color: #44C8F5; /* Blauw voor Room 1 */
+    }
+
+    .event.room-2 {
+        background-color: #FFFF00; /* Geel voor Room 2 */
+        color: black; /* Zwart voor tekst in Room 2 */
+    }
+
+    .event.room-default {
+        background-color: #28a745; /* Groen voor andere kamers */
+    }
+
+/* Navigatie en legende */
+.navigation-and-legend {
+    display: flex;
+    justify-content: space-between; /* Zorg voor ruimte tussen de maandnavigatie en de legende */
+    align-items: center; /* Centreer de items verticaal */
+    margin-bottom: 20px;
+}
