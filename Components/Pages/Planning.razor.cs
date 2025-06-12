@@ -11,7 +11,7 @@ namespace Howestprime.Backoffice.Components.Pages
         private DateTime SelectedDay { get; set; }
         private List<Movie> Movies { get; set; } = new();
         private MovieEvent NewMovieEvent { get; set; } = new();
-        private DateTime CurrentMonth = new DateTime(2025, 5, 1); // Mei 2025
+        private DateTime CurrentMonth = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
         private List<string> DaysOfWeek = new() { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
         private List<List<DateTime?>> Calendar = new();
         private string ErrorMessage { get; set; } = string.Empty;
