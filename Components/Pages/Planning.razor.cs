@@ -54,7 +54,7 @@ namespace Howestprime.Backoffice.Components.Pages
             var daysInMonth = DateTime.DaysInMonth(CurrentMonth.Year, CurrentMonth.Month);
 
             var currentDay = firstDayOfMonth;
-            var week = new List<DateTime?>();
+            List<DateTime?> week = new List<DateTime?>();
 
             // Vul lege dagen aan het begin van de maand
             for (int i = 0; i < (int)firstDayOfMonth.DayOfWeek; i++)
